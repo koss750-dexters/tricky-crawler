@@ -1,0 +1,4 @@
+15-09-2025 01:01:18 session with proxy= size=1920x1080 took 78.93s, clicks=0, scrolls=1, final=https://xn----9sbbco3chmgkv.xn--p1ai/
+15-09-2025 01:11:55 session with proxy= size=1536x864 took 54.17s, clicks=0, scrolls=0, final=https://xn----9sbbco3chmgkv.xn--p1ai/
+15-09-2025 01:12:22 session with proxy= size=1280x800 took 81.11s, clicks=0, scrolls=0, final=https://xn----9sbbco3chmgkv.xn--p1ai/
+15-09-2025 01:12:59 session with proxy= size=1536x864 took 59.25s, clicks=0, scrolls=0, final=https://xn----9sbbco3chmgkv.xn--p1ai/

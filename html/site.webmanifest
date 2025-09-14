@@ -1,0 +1,21 @@
+{
+    "name": "АСК Строительство - Дома и бани под ключ",
+    "short_name": "АСК Строительство",
+    "description": "Профессиональное строительство домов, бань и коттеджей под ключ в Москве и области",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#1e3c72",
+    "orientation": "portrait-primary",
+    "categories": ["business", "construction", "real estate"],
+    "lang": "ru-RU",
+    "icons": [
+        {
+            "src": "/logo.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}
+

@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /bitrix/
+Disallow: /search/
+Disallow: /*?*
+
+Host: https://бревно-брус.рф
+
+Sitemap: https://бревно-брус.рф/sitemap.xml
+

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Visit Scheduler Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  </head>
+  <body class="bg-slate-50 text-slate-800">
+    <div class="max-w-6xl mx-auto p-6 space-y-6">
+      <header class="flex items-center justify-between">
+        <h1 class="text-2xl font-semibold">Visit Scheduler Dashboard</h1>
+        <div class="text-sm text-slate-500" id="api-endpoint-note"></div>
+      </header>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex space-x-4 border-b border-slate-200">
+        <button class="tab-btn px-4 py-2 font-medium text-blue-600 border-b-2 border-blue-600" data-tab="main">Main</button>
+        <button class="tab-btn px-4 py-2 font-medium text-slate-500 hover:text-slate-700" data-tab="health">Health</button>
+        <button class="tab-btn px-4 py-2 font-medium text-slate-500 hover:text-slate-700" data-tab="analytics">Analytics</button>
+      </nav>
+
+      <!-- Main Tab Content -->
+      <div id="main-tab" class="tab-content">
+
+      <section class="bg-white shadow rounded p-5">
+        <h2 class="text-lg font-medium mb-4">Add / Update Site</h2>
+        <form id="queue-form" class="grid grid-cols-1 md:grid-cols-5 gap-3">
+          <input class="border rounded px-3 py-2 col-span-2" name="url" placeholder="https://example.com" required>
+          <input class="border rounded px-3 py-2" name="frequency" type="number" min="1" placeholder="Frequency per day" required>
+          <input class="border rounded px-3 py-2" name="search_term" placeholder="Search term (optional)">
+          <label class="inline-flex items-center space-x-2">
+            <input type="checkbox" name="use_proxy" class="h-4 w-4">
+            <span>Use proxy</span>
+          </label>
+          <div class="md:col-span-5 flex gap-3">
+            <button type="submit" class="bg-blue-600 text-white rounded px-4 py-2">Save</button>
+            <button type="button" id="recompute-btn" class="bg-slate-200 rounded px-4 py-2">Recompute Today</button>
+          </div>
+        </form>
+        <div id="queue-form-msg" class="text-sm mt-2"></div>
+      </section>
+
+      <section class="bg-white shadow rounded p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-medium">Queue</h2>
+          <button id="refresh-queue" class="text-blue-600 text-sm">Refresh</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm" id="queue-table">
+            <thead class="bg-slate-100">
+              <tr>
+                <th class="text-left px-3 py-2">URL</th>
+                <th class="text-left px-3 py-2">Frequency</th>
+                <th class="text-left px-3 py-2">Use Proxy</th>
+                <th class="text-left px-3 py-2">Search Term</th>
+                <th class="text-left px-3 py-2"></th>
+              </tr>
+            </thead>
+            <tbody id="queue-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="bg-white shadow rounded p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-medium">Logs</h2>
+          <div class="text-sm text-slate-500">Latest entries per domain</div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+          <select id="domain-select" class="border rounded px-3 py-2 md:col-span-2"></select>
+          <input id="filter-text" class="border rounded px-3 py-2" placeholder="Filter text (optional)">
+          <input id="limit" type="number" class="border rounded px-3 py-2" value="200" min="10" max="1000">
+        </div>
+        <div class="flex gap-3 mb-3">
+          <button id="refresh-logs" class="bg-slate-200 rounded px-4 py-2">Load Logs</button>
+          <button id="auto-refresh-toggle" class="bg-slate-200 rounded px-4 py-2">Auto Refresh: Off</button>
+        </div>
+        <pre id="logs" class="bg-slate-900 text-slate-100 rounded p-3 max-h-[480px] overflow-auto text-xs"></pre>
+      </section>
+
+      </div>
+
+      <!-- Health Tab Content -->
+      <div id="health-tab" class="tab-content hidden space-y-6">
+        <section class="bg-white shadow rounded p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-medium">System Health</h2>
+            <button id="refresh-health" class="text-blue-600 text-sm">Refresh</button>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <div class="bg-blue-50 rounded-lg p-4">
+              <div class="text-2xl font-bold text-blue-600" id="total-domains">-</div>
+              <div class="text-sm text-slate-600">Total Domains</div>
+            </div>
+            <div class="bg-green-50 rounded-lg p-4">
+              <div class="text-2xl font-bold text-green-600" id="success-rate">-</div>
+              <div class="text-sm text-slate-600">Success Rate</div>
+            </div>
+            <div class="bg-purple-50 rounded-lg p-4">
+              <div class="text-2xl font-bold text-purple-600" id="visits-24h">-</div>
+              <div class="text-sm text-slate-600">Visits (24h)</div>
+            </div>
+            <div class="bg-orange-50 rounded-lg p-4">
+              <div class="text-2xl font-bold text-orange-600" id="healthy-proxies">-</div>
+              <div class="text-sm text-slate-600">Healthy Proxies</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div>
+              <h3 class="font-medium mb-3">Domain Performance</h3>
+              <div class="space-y-2" id="domain-health-list"></div>
+            </div>
+            <div>
+              <h3 class="font-medium mb-3">Proxy Status</h3>
+              <div class="space-y-2" id="proxy-health-list"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Analytics Tab Content -->
+      <div id="analytics-tab" class="tab-content hidden space-y-6">
+        <section class="bg-white shadow rounded p-5">
+          <h2 class="text-lg font-medium mb-4">Analytics (Coming Soon)</h2>
+          <p class="text-slate-600">Advanced analytics and reporting features will be available here.</p>
+        </section>
+      </div>
+
+    </div>
+
+    <script src="/dashboard/static/app.js"></script>
+  </body>
+  </html>
+
+

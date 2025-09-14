@@ -1,0 +1,10 @@
+{
+  "items": [
+    {
+      "url": "https://profchess.com/",
+      "frequency": 360,
+      "use_proxy": true,
+      "search_term": null
+    }
+  ]
+}
