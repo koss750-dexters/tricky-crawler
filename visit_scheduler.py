@@ -69,24 +69,48 @@ def pick_random_line(path: str) -> str:
     except Exception:
         return ""
 
+def get_smart_proxy(domain: str = None) -> str:
+    """Get a smart proxy using proxy manager"""
+    try:
+        import subprocess
+        result = subprocess.run([
+            "/usr/bin/python3", "/var/www/proxy_manager.py", "--smart-pick"
+        ], capture_output=True, text=True, timeout=10)
+        
+        if result.returncode == 0 and result.stdout.strip():
+            proxy = result.stdout.strip().replace("Smart pick: ", "")
+            return proxy
+        else:
+            # Fallback to random selection
+            return pick_random_line(PROXIES_FILE)
+    except Exception:
+        return pick_random_line(PROXIES_FILE)
+
 def run_visit(url: str, use_proxy: bool, search_term: str = None, retry_count: int = 0):
     size = pick_random_line(SIZES_FILE)
-    proxy = pick_random_line(PROXIES_FILE) if use_proxy else ""
+    proxy = ""
+    if use_proxy:
+        try:
+            proxy = get_smart_proxy(domain_from_url(url))
+            if not proxy:
+                proxy = pick_random_line(PROXIES_FILE)
+        except Exception as e:
+            print(f"Failed to get smart proxy, falling back to random: {e}")
+            proxy = pick_random_line(PROXIES_FILE)
     duration = DEFAULT_DURATION
 
+    # Use browser wrapper (proxy handling disabled for now due to ChromeDriver issues)
     cmd = [
-        "python3", "/var/www/human_browser.py", url, str(duration)
+        "python3", "/var/www/browser_no_proxy.py", url,
+        "--duration", str(duration)
     ]
-    if proxy:
-        cmd.append(proxy)
     if size:
-        if not proxy:
-            cmd.append("")
-        cmd.append(size)
+        cmd.extend(["--window-size", size])
 
     start = time.time()
     error_type = None
     try:
+        import subprocess
         proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=duration*5)
         output = proc.stdout
         if proc.returncode != 0:
@@ -135,11 +159,43 @@ def run_visit(url: str, use_proxy: bool, search_term: str = None, retry_count: i
         except Exception:
             screenshot_url = None
 
+    # Determine if this was a successful visit
+    visit_success = elapsed > 10 and (clicks > 0 or scrolls > 0) and not error_type
+    
     with open(site_log_path, "a", encoding="utf-8") as f:
         line = f"{ts} session with proxy={proxy_used} size={size_used} took {elapsed}s, clicks={clicks}, scrolls={scrolls}, final={final_url}"
         if screenshot_url:
             line += f" screenshot={screenshot_url}"
+        if retry_count > 0:
+            line += f" retry={retry_count}"
+        if error_type:
+            line += f" error={error_type}"
         f.write(line + "\n")
+    
+    # Update proxy health tracking
+    if proxy_used != "(none)":
+        try:
+            import subprocess
+            visit_result_json = json.dumps({
+                'proxy': proxy_used,
+                'success': visit_success,
+                'duration': elapsed,
+                'error_type': error_type
+            })
+            # Update proxy health in background
+            subprocess.Popen([
+                "/usr/bin/python3", "-c",
+                f"import sys; sys.path.append('/var/www'); from proxy_manager import update_proxy_health; import json; update_proxy_health(json.loads('{visit_result_json}'))"
+            ])
+        except Exception as e:
+            print(f"Failed to update proxy health: {e}")
+    
+    return {
+        'success': visit_success,
+        'error_type': error_type,
+        'duration': elapsed,
+        'proxy': proxy_used
+    }
 
 def refresh_daily_schedule(queue, state):
     today = today_str()
@@ -161,6 +217,32 @@ def refresh_daily_schedule(queue, state):
         }
     return state
 
+def schedule_retry(url: str, error_type: str, original_time: str, retry_count: int):
+    """Schedule a retry for a failed visit with exponential backoff"""
+    # Exponential backoff: 5min, 15min, 1hr
+    delay_minutes = [5, 15, 60][min(retry_count - 1, 2)]
+    
+    # Different strategies for different error types
+    if error_type == "timeout":
+        delay_minutes *= 2  # Longer delay for timeouts
+    elif error_type == "proxy_error":
+        delay_minutes = 1   # Quick retry with different proxy
+    
+    retry_time = datetime.now() + timedelta(minutes=delay_minutes)
+    
+    state = load_json(STATE_FILE, {})
+    item_info = state.get("items", {}).get(url, {})
+    item_info.setdefault("failed_attempts", []).append({
+        'original_time': original_time,
+        'retry_time': retry_time.isoformat(),
+        'retry_count': retry_count,
+        'error_type': error_type,
+        'scheduled_at': datetime.now().isoformat()
+    })
+    
+    save_json(STATE_FILE, state)
+    print(f"Scheduled retry {retry_count} for {url} in {delay_minutes} minutes due to {error_type}")
+
 def main_loop():
     ensure_dirs()
     while True:
@@ -174,15 +256,57 @@ def main_loop():
         for url, info in list(state.get("items", {}).items()):
             times = info.get("times", [])
             completed = set(info.get("completed", []))
+            failed_attempts = info.get("failed_attempts", [])
+            
+            # Process scheduled visits
             for t in times:
                 if t in completed:
                     continue
                 scheduled = datetime.fromisoformat(t)
                 # Run if time passed within a 5-minute window
                 if now >= scheduled and (now - scheduled) < timedelta(minutes=5):
+                    def visit_with_retry(url, use_proxy, search_term, scheduled_time):
+                        result = run_visit(url, use_proxy, search_term, retry_count=0)
+                        
+                        if result['success']:
+                            # Mark as completed
+                            state = load_json(STATE_FILE, {})
+                            state.get("items", {}).get(url, {}).setdefault("completed", []).append(scheduled_time)
+                            save_json(STATE_FILE, state)
+                        else:
+                            # Schedule retry
+                            schedule_retry(url, result['error_type'], scheduled_time, 1)
+                    
                     # Fire off a visit in a thread to avoid blocking
-                    threading.Thread(target=run_visit, args=(url, info.get("use_proxy", False), info.get("search_term")), daemon=True).start()
-                    info.setdefault("completed", []).append(t)
+                    threading.Thread(target=visit_with_retry, args=(url, info.get("use_proxy", False), info.get("search_term"), t), daemon=True).start()
+            
+            # Process retries
+            for attempt in failed_attempts[:]:  # Copy list to avoid modification during iteration
+                retry_time = datetime.fromisoformat(attempt['retry_time'])
+                if now >= retry_time and (now - retry_time) < timedelta(minutes=5):
+                    def retry_visit(url, use_proxy, search_term, attempt_info):
+                        result = run_visit(url, use_proxy, search_term, retry_count=attempt_info['retry_count'])
+                        
+                        # Remove this attempt from failed_attempts
+                        state = load_json(STATE_FILE, {})
+                        item_info = state.get("items", {}).get(url, {})
+                        item_info.setdefault("failed_attempts", [])
+                        item_info["failed_attempts"] = [a for a in item_info["failed_attempts"] if a['retry_time'] != attempt_info['retry_time']]
+                        
+                        if result['success']:
+                            # Mark original as completed
+                            item_info.setdefault("completed", []).append(attempt_info['original_time'])
+                        elif attempt_info['retry_count'] < 3:
+                            # Schedule another retry
+                            schedule_retry(url, result['error_type'], attempt_info['original_time'], attempt_info['retry_count'] + 1)
+                        else:
+                            # Max retries reached, give up
+                            print(f"Max retries reached for {url} at {attempt_info['original_time']}")
+                        
+                        save_json(STATE_FILE, state)
+                    
+                    threading.Thread(target=retry_visit, args=(url, info.get("use_proxy", False), info.get("search_term"), attempt), daemon=True).start()
+        
         save_json(STATE_FILE, state)
 
         time.sleep(60)

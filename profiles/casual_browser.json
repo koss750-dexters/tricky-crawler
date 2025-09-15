@@ -1,0 +1,23 @@
+{
+  "profile_name": "casual_browser",
+  "description": "Average user browsing at normal pace",
+  "read_speed_multiplier": 1.0,
+  "scroll_aggression": 0.6,
+  "mouse_speed_multiplier": 1.0,
+  "link_click_probability": 0.25,
+  "text_selection_probability": 0.1,
+  "avg_page_views": 2.0,
+  "session_duration_multiplier": 1.0,
+  "action_weights": {
+    "scroll": 0.35,
+    "mouse_move": 0.3,
+    "click_link": 0.2,
+    "select_text": 0.1,
+    "read": 0.05
+  },
+  "interests": ["home", "products", "services", "contact", "gallery"],
+  "scroll_patterns": ["natural", "pause_and_read"],
+  "reading_behavior": "normal"
+}
+
+

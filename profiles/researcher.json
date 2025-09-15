@@ -1,0 +1,22 @@
+{
+  "profile_name": "researcher",
+  "description": "Thorough reader who examines content carefully",
+  "read_speed_multiplier": 1.8,
+  "scroll_aggression": 0.3,
+  "mouse_speed_multiplier": 0.7,
+  "link_click_probability": 0.4,
+  "text_selection_probability": 0.3,
+  "avg_page_views": 3.5,
+  "session_duration_multiplier": 1.5,
+  "action_weights": {
+    "scroll": 0.25,
+    "mouse_move": 0.2,
+    "click_link": 0.25,
+    "select_text": 0.15,
+    "form_interact": 0.05,
+    "read": 0.1
+  },
+  "interests": ["about", "details", "specifications", "reviews", "documentation"],
+  "scroll_patterns": ["methodical", "back_and_forth"],
+  "reading_behavior": "thorough"
+}

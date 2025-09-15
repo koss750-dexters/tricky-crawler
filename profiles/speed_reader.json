@@ -1,0 +1,23 @@
+{
+  "profile_name": "speed_reader",
+  "description": "Quick browser who scans content rapidly",
+  "read_speed_multiplier": 0.3,
+  "scroll_aggression": 0.9,
+  "mouse_speed_multiplier": 1.5,
+  "link_click_probability": 0.15,
+  "text_selection_probability": 0.05,
+  "avg_page_views": 1.2,
+  "session_duration_multiplier": 0.7,
+  "action_weights": {
+    "scroll": 0.5,
+    "mouse_move": 0.25,
+    "click_link": 0.15,
+    "select_text": 0.05,
+    "read": 0.05
+  },
+  "interests": ["headlines", "summary", "price", "contact"],
+  "scroll_patterns": ["fast_scan", "jump_to_bottom"],
+  "reading_behavior": "skim"
+}
+
+

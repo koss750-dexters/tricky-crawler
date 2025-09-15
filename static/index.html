@@ -77,7 +77,23 @@
           <button id="refresh-logs" class="bg-slate-200 rounded px-4 py-2">Load Logs</button>
           <button id="auto-refresh-toggle" class="bg-slate-200 rounded px-4 py-2">Auto Refresh: Off</button>
         </div>
-        <pre id="logs" class="bg-slate-900 text-slate-100 rounded p-3 max-h-[480px] overflow-auto text-xs"></pre>
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-xs" id="logs-table">
+            <thead class="bg-slate-100">
+              <tr>
+                <th class="text-left px-3 py-2">Time</th>
+                <th class="text-left px-3 py-2">Proxy</th>
+                <th class="text-left px-3 py-2">Size</th>
+                <th class="text-left px-3 py-2">Took (s)</th>
+                <th class="text-left px-3 py-2">Clicks</th>
+                <th class="text-left px-3 py-2">Scrolls</th>
+                <th class="text-left px-3 py-2">Final URL</th>
+                <th class="text-left px-3 py-2">Screenshot</th>
+              </tr>
+            </thead>
+            <tbody id="logs-body"></tbody>
+          </table>
+        </div>
       </section>
 
       </div>

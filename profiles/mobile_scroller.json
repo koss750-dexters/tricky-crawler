@@ -1,0 +1,24 @@
+{
+  "profile_name": "mobile_scroller",
+  "description": "Mobile user with touch-based interaction patterns",
+  "read_speed_multiplier": 0.8,
+  "scroll_aggression": 0.9,
+  "mouse_speed_multiplier": 0.5,
+  "link_click_probability": 0.2,
+  "text_selection_probability": 0.05,
+  "avg_page_views": 1.5,
+  "session_duration_multiplier": 0.8,
+  "action_weights": {
+    "scroll": 0.6,
+    "mouse_move": 0.15,
+    "click_link": 0.15,
+    "select_text": 0.05,
+    "read": 0.05
+  },
+  "interests": ["menu", "phone", "address", "photos"],
+  "scroll_patterns": ["continuous_scroll", "flick_scroll"],
+  "reading_behavior": "mobile_scan",
+  "prefer_mobile_viewport": true
+}
+
+

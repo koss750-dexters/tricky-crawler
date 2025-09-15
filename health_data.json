@@ -1,0 +1,598 @@
+{
+  "timestamp": "2025-09-15T14:14:29.374370",
+  "summary": {
+    "total_domains": 2,
+    "total_visits_all_time": 238,
+    "visits_last_24h": 238,
+    "avg_success_rate": 0.5869259606373008,
+    "recent_success_rate": 0.5869259606373008,
+    "healthy_proxies": 20,
+    "total_proxies": 42,
+    "proxy_health_rate": 0.47619047619047616
+  },
+  "domains": {
+    "xn----9sbbco3chmgkv.xn--p1ai": {
+      "domain": "xn----9sbbco3chmgkv.xn--p1ai",
+      "total_visits": 194,
+      "recent_visits_24h": 194,
+      "success_rate": 0.3556701030927835,
+      "recent_success_rate": 0.3556701030927835,
+      "avg_duration": 62.571884057971005,
+      "avg_clicks": 0.043478260869565216,
+      "avg_scrolls": 1.4927536231884058,
+      "screenshot_rate": 0.520618556701031,
+      "last_visit": "2025-09-15T13:31:39",
+      "proxy_usage": 0.9639175257731959
+    },
+    "profchess.com": {
+      "domain": "profchess.com",
+      "total_visits": 44,
+      "recent_visits_24h": 44,
+      "success_rate": 0.8181818181818182,
+      "recent_success_rate": 0.8181818181818182,
+      "avg_duration": 73.44222222222223,
+      "avg_clicks": 0.5555555555555556,
+      "avg_scrolls": 1.2777777777777777,
+      "screenshot_rate": 0.9772727272727273,
+      "last_visit": "2025-09-15T14:07:34",
+      "proxy_usage": 0.38636363636363635
+    }
+  },
+  "proxies": {
+    "http://placeholder:placeholder@1.2.3.4:8000": {
+      "success_count": 22,
+      "fail_count": 10,
+      "success_rate": 0.6875,
+      "avg_duration": 58.17272727272727,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T05:56:53",
+      "last_failure": "2025-09-15T04:22:32",
+      "is_healthy": false
+    },
+    "None": {
+      "success_count": 0,
+      "fail_count": 89,
+      "success_rate": 0.0,
+      "avg_duration": 0,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": null,
+      "last_failure": "2025-09-15T09:23:14",
+      "is_healthy": false
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-6b3a4:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 1,
+      "fail_count": 1,
+      "success_rate": 0.5,
+      "avg_duration": 43.27,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T10:22:40",
+      "last_failure": "2025-09-15T09:59:21",
+      "is_healthy": false
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-47a10:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 0,
+      "fail_count": 1,
+      "success_rate": 0.0,
+      "avg_duration": 0,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": null,
+      "last_failure": "2025-09-15T10:00:18",
+      "is_healthy": false
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-81288:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 7,
+      "fail_count": 2,
+      "success_rate": 0.7777777777777778,
+      "avg_duration": 55.548571428571435,
+      "domains_count": 2,
+      "domains_used": [
+        "profchess.com",
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T10:39:49",
+      "last_failure": "2025-09-15T11:01:41",
+      "is_healthy": true
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-f7d67:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 1,
+      "fail_count": 0,
+      "success_rate": 1.0,
+      "avg_duration": 37.19,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T10:01:33",
+      "last_failure": null,
+      "is_healthy": true
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-9158d:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 2,
+      "fail_count": 1,
+      "success_rate": 0.6666666666666666,
+      "avg_duration": 55.584999999999994,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T10:25:39",
+      "last_failure": "2025-09-15T10:05:40",
+      "is_healthy": false
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-66e00:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 1,
+      "fail_count": 0,
+      "success_rate": 1.0,
+      "avg_duration": 74.74,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T10:07:08",
+      "last_failure": null,
+      "is_healthy": true
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-b28ce:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 1,
+      "fail_count": 0,
+      "success_rate": 1.0,
+      "avg_duration": 34.41,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T10:07:30",
+      "last_failure": null,
+      "is_healthy": true
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-8a8ca:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 1,
+      "fail_count": 0,
+      "success_rate": 1.0,
+      "avg_duration": 60.03,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T10:08:55",
+      "last_failure": null,
+      "is_healthy": true
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-69b93:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 1,
+      "fail_count": 0,
+      "success_rate": 1.0,
+      "avg_duration": 99.92,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T10:10:36",
+      "last_failure": null,
+      "is_healthy": true
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-85f23:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 0,
+      "fail_count": 1,
+      "success_rate": 0.0,
+      "avg_duration": 0,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": null,
+      "last_failure": "2025-09-15T10:14:52",
+      "is_healthy": false
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-be48e:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 0,
+      "fail_count": 1,
+      "success_rate": 0.0,
+      "avg_duration": 0,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": null,
+      "last_failure": "2025-09-15T10:15:46",
+      "is_healthy": false
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-8afce:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 2,
+      "fail_count": 0,
+      "success_rate": 1.0,
+      "avg_duration": 50.67,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T10:22:53",
+      "last_failure": null,
+      "is_healthy": true
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-3ae27:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 2,
+      "fail_count": 0,
+      "success_rate": 1.0,
+      "avg_duration": 58.22,
+      "domains_count": 2,
+      "domains_used": [
+        "profchess.com",
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T09:55:51",
+      "last_failure": null,
+      "is_healthy": true
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-756cb:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 1,
+      "fail_count": 1,
+      "success_rate": 0.5,
+      "avg_duration": 75.88,
+      "domains_count": 2,
+      "domains_used": [
+        "profchess.com",
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T10:00:10",
+      "last_failure": "2025-09-15T10:19:37",
+      "is_healthy": false
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-fb30d:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 1,
+      "fail_count": 1,
+      "success_rate": 0.5,
+      "avg_duration": 109.66,
+      "domains_count": 2,
+      "domains_used": [
+        "profchess.com",
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T10:22:46",
+      "last_failure": "2025-09-15T10:03:21",
+      "is_healthy": false
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-38b0a:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 1,
+      "fail_count": 1,
+      "success_rate": 0.5,
+      "avg_duration": 90.23,
+      "domains_count": 2,
+      "domains_used": [
+        "profchess.com",
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T10:25:26",
+      "last_failure": "2025-09-15T09:54:56",
+      "is_healthy": false
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-6a048:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 1,
+      "fail_count": 0,
+      "success_rate": 1.0,
+      "avg_duration": 87.62,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T12:09:11",
+      "last_failure": null,
+      "is_healthy": true
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-4c540:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 1,
+      "fail_count": 0,
+      "success_rate": 1.0,
+      "avg_duration": 64.08,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T12:09:47",
+      "last_failure": null,
+      "is_healthy": true
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-a7eb6:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 0,
+      "fail_count": 3,
+      "success_rate": 0.0,
+      "avg_duration": 0,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": null,
+      "last_failure": "2025-09-15T12:38:21",
+      "is_healthy": false
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-810bf:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 1,
+      "fail_count": 1,
+      "success_rate": 0.5,
+      "avg_duration": 94.71,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T12:12:19",
+      "last_failure": "2025-09-15T12:39:00",
+      "is_healthy": false
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-acb66:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 2,
+      "fail_count": 0,
+      "success_rate": 1.0,
+      "avg_duration": 64.63499999999999,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T12:40:51",
+      "last_failure": null,
+      "is_healthy": true
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-d86a8:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 1,
+      "fail_count": 1,
+      "success_rate": 0.5,
+      "avg_duration": 32.91,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T12:16:16",
+      "last_failure": "2025-09-15T12:44:55",
+      "is_healthy": false
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-9166c:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 2,
+      "fail_count": 1,
+      "success_rate": 0.6666666666666666,
+      "avg_duration": 78.17,
+      "domains_count": 2,
+      "domains_used": [
+        "profchess.com",
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T14:07:34",
+      "last_failure": "2025-09-15T12:17:11",
+      "is_healthy": false
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-b3ea7:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 2,
+      "fail_count": 0,
+      "success_rate": 1.0,
+      "avg_duration": 76.875,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T12:44:20",
+      "last_failure": null,
+      "is_healthy": true
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-cb37f:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 1,
+      "fail_count": 1,
+      "success_rate": 0.5,
+      "avg_duration": 57.19,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T12:17:46",
+      "last_failure": "2025-09-15T12:19:11",
+      "is_healthy": false
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-91ee1:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 2,
+      "fail_count": 0,
+      "success_rate": 1.0,
+      "avg_duration": 102.375,
+      "domains_count": 2,
+      "domains_used": [
+        "profchess.com",
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T14:05:49",
+      "last_failure": null,
+      "is_healthy": true
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-4856e:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 1,
+      "fail_count": 0,
+      "success_rate": 1.0,
+      "avg_duration": 69.01,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T12:23:55",
+      "last_failure": null,
+      "is_healthy": true
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-3f4bf:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 1,
+      "fail_count": 1,
+      "success_rate": 0.5,
+      "avg_duration": 97.52,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T12:45:24",
+      "last_failure": "2025-09-15T12:24:58",
+      "is_healthy": false
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-99840:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 2,
+      "fail_count": 2,
+      "success_rate": 0.5,
+      "avg_duration": 53.324999999999996,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T12:41:26",
+      "last_failure": "2025-09-15T12:39:17",
+      "is_healthy": false
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-516f7:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 2,
+      "fail_count": 1,
+      "success_rate": 0.6666666666666666,
+      "avg_duration": 40.989999999999995,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T12:39:28",
+      "last_failure": "2025-09-15T12:31:14",
+      "is_healthy": false
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-2e51f:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 1,
+      "fail_count": 0,
+      "success_rate": 1.0,
+      "avg_duration": 81.12,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T12:33:08",
+      "last_failure": null,
+      "is_healthy": true
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-f955b:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 2,
+      "fail_count": 1,
+      "success_rate": 0.6666666666666666,
+      "avg_duration": 92.075,
+      "domains_count": 2,
+      "domains_used": [
+        "profchess.com",
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T14:06:05",
+      "last_failure": "2025-09-15T12:47:08",
+      "is_healthy": false
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-e69e2:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 1,
+      "fail_count": 0,
+      "success_rate": 1.0,
+      "avg_duration": 57.43,
+      "domains_count": 1,
+      "domains_used": [
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T12:34:42",
+      "last_failure": null,
+      "is_healthy": true
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-941fe:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 6,
+      "fail_count": 4,
+      "success_rate": 0.6,
+      "avg_duration": 69.38833333333334,
+      "domains_count": 2,
+      "domains_used": [
+        "profchess.com",
+        "xn----9sbbco3chmgkv.xn--p1ai"
+      ],
+      "last_success": "2025-09-15T12:08:30",
+      "last_failure": "2025-09-15T13:31:39",
+      "is_healthy": false
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-f0b43:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 0,
+      "fail_count": 1,
+      "success_rate": 0.0,
+      "avg_duration": 0,
+      "domains_count": 1,
+      "domains_used": [
+        "profchess.com"
+      ],
+      "last_success": null,
+      "last_failure": "2025-09-15T09:53:05",
+      "is_healthy": false
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-b7adf:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 0,
+      "fail_count": 1,
+      "success_rate": 0.0,
+      "avg_duration": 0,
+      "domains_count": 1,
+      "domains_used": [
+        "profchess.com"
+      ],
+      "last_success": null,
+      "last_failure": "2025-09-15T09:53:50",
+      "is_healthy": false
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-b7b07:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 1,
+      "fail_count": 0,
+      "success_rate": 1.0,
+      "avg_duration": 55.28,
+      "domains_count": 1,
+      "domains_used": [
+        "profchess.com"
+      ],
+      "last_success": "2025-09-15T10:00:49",
+      "last_failure": null,
+      "is_healthy": true
+    },
+    "http://oc-bb2fa571186cf6194fd5ce24bce9aa8fe712f4e34b7140de5bad0262ad0603f7-country-RU-session-b6f2b:ugbu6p93q78y@proxy.oculus-proxy.com:31111": {
+      "success_count": 1,
+      "fail_count": 0,
+      "success_rate": 1.0,
+      "avg_duration": 65.08,
+      "domains_count": 1,
+      "domains_used": [
+        "profchess.com"
+      ],
+      "last_success": "2025-09-15T10:02:02",
+      "last_failure": null,
+      "is_healthy": true
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-fd14c:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 1,
+      "fail_count": 0,
+      "success_rate": 1.0,
+      "avg_duration": 179.91,
+      "domains_count": 1,
+      "domains_used": [
+        "profchess.com"
+      ],
+      "last_success": "2025-09-15T12:08:45",
+      "last_failure": null,
+      "is_healthy": true
+    },
+    "socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-bdd68:a57qvx0meuli@proxy.oculus-proxy.com:31115": {
+      "success_count": 1,
+      "fail_count": 0,
+      "success_rate": 1.0,
+      "avg_duration": 85.85,
+      "domains_count": 1,
+      "domains_used": [
+        "profchess.com"
+      ],
+      "last_success": "2025-09-15T12:09:12",
+      "last_failure": null,
+      "is_healthy": true
+    }
+  }
+}

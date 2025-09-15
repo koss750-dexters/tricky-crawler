@@ -1,0 +1,22 @@
+{
+  "profile_name": "buyer",
+  "description": "Focused on purchasing decisions and comparisons",
+  "read_speed_multiplier": 1.2,
+  "scroll_aggression": 0.7,
+  "mouse_speed_multiplier": 1.1,
+  "link_click_probability": 0.35,
+  "text_selection_probability": 0.2,
+  "avg_page_views": 2.8,
+  "session_duration_multiplier": 1.3,
+  "action_weights": {
+    "scroll": 0.25,
+    "mouse_move": 0.2,
+    "click_link": 0.3,
+    "select_text": 0.1,
+    "form_interact": 0.1,
+    "read": 0.05
+  },
+  "interests": ["price", "buy", "order", "cart", "catalog", "products", "delivery", "payment"],
+  "scroll_patterns": ["focused_search", "price_comparison"],
+  "reading_behavior": "selective"
+}

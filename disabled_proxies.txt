@@ -1,0 +1,8 @@
+http://placeholder:placeholder@1.2.3.4:8000
+socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-941fe:a57qvx0meuli@proxy.oculus-proxy.com:31115
+socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-6a048:a57qvx0meuli@proxy.oculus-proxy.com:31115
+socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-a7eb6:a57qvx0meuli@proxy.oculus-proxy.com:31115
+socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-810bf:a57qvx0meuli@proxy.oculus-proxy.com:31115
+socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-acb66:a57qvx0meuli@proxy.oculus-proxy.com:31115
+socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-99840:a57qvx0meuli@proxy.oculus-proxy.com:31115
+socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-f955b:a57qvx0meuli@proxy.oculus-proxy.com:31115

@@ -1,9 +1,27 @@
 {
   "items": [
     {
-      "url": "https://profchess.com/",
-      "frequency": 360,
+      "url": "https://xn----9sbbco3chmgkv.xn--p1ai",
+      "frequency": 40,
       "use_proxy": true,
+      "search_term": null
+    },
+    {
+      "url": "https://profchess.com/",
+      "frequency": 20,
+      "use_proxy": true,
+      "search_term": null
+    },
+    {
+      "url": "https://yandex.ru/search/?text=%D0%B1%D1%80%D1%83%D1%81+%D0%B1%D1%80%D0%B5%D0%B2%D0%BD%D0%BE+%D1%81%D0%BA&search_source=dzen_desktop_safe&lr=105765",
+      "frequency": 20,
+      "use_proxy": true,
+      "search_term": null
+    },
+    {
+      "url": "https://ya.ru/search/?text=%D1%81%D0%BA+%D0%B1%D1%80%D1%83%D1%81+%D0%B1%D1%80%D0%B5%D0%B2%D0%BD%D0%BE&lr=105765&search_source=yaru_desktop_common&search_domain=yaru&src=suggest_Pers",
+      "frequency": 10,
+      "use_proxy": false,
       "search_term": null
     }
   ]

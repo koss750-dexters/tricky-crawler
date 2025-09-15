@@ -51,25 +51,59 @@
     if (prev) sel.value = prev;
   }
 
+  function parseLogLine(line) {
+    // Example line:
+    // 15-09-2025 02:27:34 session with proxy=http://... size=1440x900 took 39.53s, clicks=0, scrolls=2, final=http://domain/ screenshot=/dashboard/proof/.../15-09-2025-02.27.34.jpg
+    const result = {
+      time: '', proxy: '', size: '', took: '', clicks: '', scrolls: '', final: '', screenshot: ''
+    };
+    try {
+      const timeMatch = line.match(/^(\d{2}-\d{2}-\d{4} \d{2}:\d{2}:\d{2})/);
+      if (timeMatch) result.time = timeMatch[1];
+      const proxyMatch = line.match(/proxy=([^\s]+)/);
+      if (proxyMatch) result.proxy = proxyMatch[1];
+      const sizeMatch = line.match(/size=([^\s]+)/);
+      if (sizeMatch) result.size = sizeMatch[1];
+      const tookMatch = line.match(/took\s+([\d.]+)s/);
+      if (tookMatch) result.took = tookMatch[1];
+      const clicksMatch = line.match(/clicks=(\d+)/);
+      if (clicksMatch) result.clicks = clicksMatch[1];
+      const scrollsMatch = line.match(/scrolls=(\d+)/);
+      if (scrollsMatch) result.scrolls = scrollsMatch[1];
+      const finalMatch = line.match(/final=([^\s]+)/);
+      if (finalMatch) result.final = finalMatch[1];
+      const shotMatch = line.match(/screenshot=(\S+)/);
+      if (shotMatch) result.screenshot = shotMatch[1];
+    } catch {}
+    return result;
+  }
+
   async function loadLogs() {
     const dom = $('#domain-select').value;
-    if (!dom) { $('#logs').textContent = 'Pick a domain'; return; }
+    const body = $('#logs-body');
+    if (!dom) { body.innerHTML = '<tr><td class="px-3 py-2" colspan="8">Pick a domain</td></tr>'; return; }
     const limit = $('#limit').value || 200;
     const contains = $('#filter-text').value || '';
     const params = new URLSearchParams({ domain: dom, limit, contains });
     const data = await jsonFetch('/api/logs?' + params.toString());
     const lines = (data.lines||[]);
-    // Convert screenshot=/dashboard/proof/... to clickable links
-    const html = lines.map(ln => {
-      const m = ln.match(/screenshot=(\S+)/);
-      if (m) {
-        const url = m[1];
-        const safe = ln.replace(url, `<a class=\"text-blue-300 underline\" href=\"${url}\" target=\"_blank\">${url}</a>`);
-        return safe;
-      }
-      return ln;
-    }).join('\n');
-    $('#logs').innerHTML = html;
+    body.innerHTML = '';
+    for (const ln of lines) {
+      const row = parseLogLine(ln);
+      if (!row.time && !row.final) continue;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="px-3 py-2 whitespace-nowrap">${row.time || ''}</td>
+        <td class="px-3 py-2">${row.proxy ? `<span title="${row.proxy}">${row.proxy.length>40?row.proxy.slice(0,40)+'…':row.proxy}</span>` : ''}</td>
+        <td class="px-3 py-2">${row.size || ''}</td>
+        <td class="px-3 py-2">${row.took || ''}</td>
+        <td class="px-3 py-2">${row.clicks || ''}</td>
+        <td class="px-3 py-2">${row.scrolls || ''}</td>
+        <td class="px-3 py-2"><a class="text-blue-600 underline" href="${row.final || '#'}" target="_blank">${row.final ? (row.final.length>40?row.final.slice(0,40)+'…':row.final) : ''}</a></td>
+        <td class="px-3 py-2">${row.screenshot ? `<a href="${row.screenshot}" target="_blank"><img src="${row.screenshot}" alt="screenshot" class="h-24 w-auto rounded border" loading="lazy"></a>` : ''}</td>
+      `;
+      body.appendChild(tr);
+    }
   }
 
   // Form submit

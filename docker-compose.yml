@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  # Container 1 - Speed Reader Profile
+  browser-session-1:
+    build: .
+    container_name: browser-proxy-1
+    environment:
+      - PROXY_URL=socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-91ee1:a57qvx0meuli@proxy.oculus-proxy.com:31115
+    command: ["python3", "human_browser.py", "https://xn----9sbbco3chmgkv.xn--p1ai", "--headless", "--profile", "speed_reader", "--duration", "300"]
+    volumes:
+      - ./site_logs:/app/site_logs
+      - ./proof:/app/proof
+    restart: "no"
+
+  # Container 2 - Researcher Profile  
+  browser-session-2:
+    build: .
+    container_name: browser-proxy-2
+    environment:
+      - PROXY_URL=socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-91ee2:a57qvx0meuli@proxy.oculus-proxy.com:31116
+    command: ["python3", "human_browser.py", "https://xn----9sbbco3chmgkv.xn--p1ai", "--headless", "--profile", "researcher", "--duration", "300"]
+    volumes:
+      - ./site_logs:/app/site_logs
+      - ./proof:/app/proof
+    restart: "no"
+
+  # Container 3 - Buyer Profile
+  browser-session-3:
+    build: .
+    container_name: browser-proxy-3
+    environment:
+      - PROXY_URL=socks5://oc-30c589bac4aada469fceae8cacdfb35bb79695cfdd8f699efcaeb188745ddffb-country-RU-session-91ee3:a57qvx0meuli@proxy.oculus-proxy.com:31117
+    command: ["python3", "human_browser.py", "https://xn----9sbbco3chmgkv.xn--p1ai", "--headless", "--profile", "buyer", "--duration", "300"]
+    volumes:
+      - ./site_logs:/app/site_logs
+      - ./proof:/app/proof
+    restart: "no"
+
+  # Container 4 - No Proxy (Direct Connection)
+  browser-direct:
+    build: .
+    container_name: browser-direct
+    command: ["python3", "human_browser.py", "https://xn----9sbbco3chmgkv.xn--p1ai", "--headless", "--profile", "speed_reader", "--duration", "300"]
+    volumes:
+      - ./site_logs:/app/site_logs
+      - ./proof:/app/proof
+    restart: "no"

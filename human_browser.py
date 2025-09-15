@@ -12,14 +12,87 @@ import time
 import random
 import sys
 
-def human_like_browser(target_website, session_duration=300, proxy_url=None, window_size_arg=None):
+try:
+    from seleniumwire import webdriver as wire_webdriver
+    WIRE_AVAILABLE = True
+except ImportError:
+    WIRE_AVAILABLE = False
+
+# Optional OxyMouse import for human-like cursor paths
+try:
+    from oxymouse import OxyMouse  # type: ignore
+    OXYMOUSE_AVAILABLE = True
+except Exception:
+    OXYMOUSE_AVAILABLE = False
+
+def load_behavioral_profile(profile_name=None):
+    """Load a behavioral profile or return default"""
+    if not profile_name:
+        profiles = ["speed_reader", "researcher", "casual_browser", "buyer", "mobile_scroller"]
+        profile_name = random.choice(profiles)
+    
+    try:
+        import os
+        profile_path = f"/var/www/profiles/{profile_name}.json"
+        if os.path.exists(profile_path):
+            import json
+            with open(profile_path, 'r', encoding='utf-8') as f:
+                return json.load(f)
+    except Exception:
+        pass
+    
+    # Default profile if loading fails
+    return {
+        "profile_name": "default",
+        "read_speed_multiplier": 1.0,
+        "scroll_aggression": 0.6,
+        "mouse_speed_multiplier": 1.0,
+        "link_click_probability": 0.25,
+        "text_selection_probability": 0.1,
+        "session_duration_multiplier": 1.0,
+        "action_weights": {
+            "scroll": 0.35,
+            "mouse_move": 0.3,
+            "click_link": 0.2,
+            "select_text": 0.1,
+            "read": 0.05
+        },
+        "interests": [],
+        "scroll_patterns": ["natural"],
+        "reading_behavior": "normal"
+    }
+
+def human_like_browser(target_website, session_duration=300, proxy_url=None, window_size_arg=None, profile_name=None):
     """
     Browse a website like a human would with realistic behavior patterns
     
     Args:
         target_website (str): The website URL to browse
         session_duration (int): How long to browse in seconds (default: 5 minutes)
+        profile_name (str): Optional behavioral profile to use
     """
+    
+    # Load behavioral profile
+    profile = load_behavioral_profile(profile_name)
+    print(f"Using behavioral profile: {profile['profile_name']}")
+    
+    # Check for returning visitor behavior
+    try:
+        import subprocess
+        result = subprocess.run([
+            "/usr/bin/python3", "/var/www/session_memory.py", "--test-returning", target_website
+        ], capture_output=True, text=True, timeout=10)
+        
+        if result.returncode == 0 and result.stdout.strip():
+            import json
+            returning_behavior = json.loads(result.stdout.strip().split('\n')[-1])
+        else:
+            returning_behavior = {'is_returning': False}
+    except Exception:
+        returning_behavior = {'is_returning': False}
+    
+    if returning_behavior['is_returning']:
+        print(f"Returning visitor (visit #{returning_behavior['visit_count']}) - adjusting behavior")
     
     # Set up Chrome options for realistic browsing
     chrome_options = Options()
@@ -38,12 +111,17 @@ def human_like_browser(target_website, session_duration=300, proxy_url=None, win
     chrome_options.add_argument("--disable-backgrounding-occluded-windows")
     chrome_options.add_argument("--disable-ipc-flooding-protection")
     
-    # Optional proxy support (HTTP/SOCKS). Expect values like:
-    #   http://host:port
-    #   socks5://host:port
-    #   http://user:pass@host:port (if your proxy supports basic auth)
-    if proxy_url:
+    # Proxy configuration will be handled by selenium-wire or Chrome args
+    # Check if proxy is set via environment variables (system-level proxy)
+    import os
+    env_proxy = os.environ.get('HTTP_PROXY') or os.environ.get('HTTPS_PROXY')
+    
+    if proxy_url and not WIRE_AVAILABLE and not env_proxy:
+        # Fallback to Chrome proxy args if selenium-wire not available and no env proxy
         chrome_options.add_argument(f"--proxy-server={proxy_url}")
+        chrome_options.add_argument("--proxy-bypass-list=<-loopback>")
+        chrome_options.add_argument("--ignore-certificate-errors")
+        chrome_options.add_argument("--ignore-ssl-errors")
 
     # Use realistic user agents (desktop + mobile)
     user_agents = [
@@ -76,7 +154,41 @@ def human_like_browser(target_website, session_duration=300, proxy_url=None, win
 
     driver = None
     try:
-        driver = webdriver.Chrome(service=service, options=chrome_options)
+        # Check if proxy is set via environment variables (system-level proxy)
+        import os
+        env_proxy = os.environ.get('HTTP_PROXY') or os.environ.get('HTTPS_PROXY')
+        
+        if env_proxy:
+            print(f"Using system-level proxy via environment: {env_proxy}")
+            # Add proxy bypass for localhost to avoid ChromeDriver issues
+            chrome_options.add_argument("--proxy-bypass-list=<-loopback>")
+            chrome_options.add_argument("--ignore-certificate-errors")
+            chrome_options.add_argument("--ignore-ssl-errors")
+            driver = webdriver.Chrome(service=service, options=chrome_options)
+            
+        elif proxy_url and WIRE_AVAILABLE:
+            print(f"Using selenium-wire for proxy: {proxy_url}")
+            
+            # Configure seleniumwire proxy options
+            wire_options = {
+                'proxy': {
+                    'http': proxy_url,
+                    'https': proxy_url,
+                }
+            }
+            
+            driver = wire_webdriver.Chrome(
+                service=service, 
+                options=chrome_options,
+                seleniumwire_options=wire_options
+            )
+            print(f"Selenium-wire driver created with proxy authentication")
+            
+        else:
+            # Use standard selenium
+            if proxy_url:
+                print(f"Using standard selenium with proxy: {proxy_url}")
+            driver = webdriver.Chrome(service=service, options=chrome_options)
         
         # Remove webdriver property to avoid detection
         driver.execute_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
@@ -124,16 +236,30 @@ def human_like_browser(target_website, session_duration=300, proxy_url=None, win
         print(f"Starting human-like browsing session for: {target_website}")
         if proxy_url:
             print(f"Using proxy: {proxy_url}")
-        # Apply 20% variance to the session length for uniqueness
+        # Apply profile-based duration adjustment + returning visitor + 20% variance
+        profile_multiplier = profile.get('session_duration_multiplier', 1.0)
+        returning_multiplier = returning_behavior.get('session_duration_multiplier', 1.0) if returning_behavior['is_returning'] else 1.0
         variance_multiplier = random.uniform(0.8, 1.2)
-        adjusted_session_duration = max(10, int(session_duration * variance_multiplier))
+        adjusted_session_duration = max(10, int(session_duration * profile_multiplier * returning_multiplier * variance_multiplier))
         print(f"Base session duration: {session_duration} seconds ({session_duration/60:.1f} minutes)")
-        print(f"Adjusted session duration: {adjusted_session_duration} seconds ({adjusted_session_duration/60:.1f} minutes)")
+        print(f"Final adjusted duration: {adjusted_session_duration} seconds ({adjusted_session_duration/60:.1f} minutes)")
         print(f"Window size: {width}x{height}, DPR={dpr}, mobile={is_mobile}")
         
-        # Navigate to the target website
-        print(f"Navigating to {target_website}...")
-        driver.get(target_website)
+        # Navigate to the target website (or directly to a known page for returning visitors)
+        start_url = target_website
+        if returning_behavior['is_returning']:
+            skip_homepage = random.random() < returning_behavior.get('skip_homepage_probability', 0)
+            direct_urls = returning_behavior.get('direct_navigation_urls', [])
+            
+            if skip_homepage and direct_urls:
+                start_url = random.choice(direct_urls)
+                print(f"Returning visitor: navigating directly to {start_url}")
+            else:
+                print(f"Returning visitor: starting at homepage {start_url}")
+        else:
+            print(f"New visitor: navigating to {start_url}")
+        
+        driver.get(start_url)
         
         # Initial page load delay (humans don't act immediately)
         initial_delay = random.uniform(2, 5)
@@ -202,17 +328,52 @@ def human_like_browser(target_website, session_duration=300, proxy_url=None, win
                         rect = driver.execute_script("const r=arguments[0].getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};", el)
                         target_x = int(rect['x'] + random.randint(-5,5))
                         target_y = int(rect['y'] + random.randint(-4,4))
-                        steps = random.randint(15, 35)
                         # initialize pointer near current location
                         ActionChains(driver).move_by_offset(1,1).perform()
-                        dx_total = target_x
-                        dy_total = target_y
-                        step_x = int(dx_total/steps) if steps else dx_total
-                        step_y = int(dy_total/steps) if steps else dy_total
-                        for i in range(steps):
-                            jitter_x = random.randint(-1,2)
-                            jitter_y = random.randint(-1,2)
-                            ActionChains(driver).move_by_offset(step_x + jitter_x, step_y + jitter_y).pause(random.uniform(0.02,0.06)).perform()
+
+                        if OXYMOUSE_AVAILABLE:
+                            try:
+                                # Generate a human-like path and scale it to our target delta
+                                mouse = OxyMouse(algorithm="perlin")
+                                raw_points = mouse.generate_coordinates()
+                                if raw_points:
+                                    # Sum the path to get its extent
+                                    src_dx = sum(p[0] for p in raw_points)
+                                    src_dy = sum(p[1] for p in raw_points)
+                                    # Avoid division by zero; if tiny, fallback
+                                    if abs(src_dx) + abs(src_dy) < 1:
+                                        raise ValueError("OxyMouse path too small")
+                                    scale_x = target_x / src_dx
+                                    scale_y = target_y / src_dy
+                                    # Apply scale and small jitter
+                                    for px, py in raw_points:
+                                        mx = int(px * scale_x) + random.randint(-1, 2)
+                                        my = int(py * scale_y) + random.randint(-1, 2)
+                                        ActionChains(driver).move_by_offset(mx, my).pause(random.uniform(0.01, 0.04)).perform()
+                                else:
+                                    raise ValueError("Empty OxyMouse path")
+                            except Exception:
+                                # Fallback to existing glide if OxyMouse generation fails
+                                steps = random.randint(15, 35)
+                                dx_total = target_x
+                                dy_total = target_y
+                                step_x = int(dx_total/steps) if steps else dx_total
+                                step_y = int(dy_total/steps) if steps else dy_total
+                                for _ in range(steps):
+                                    jitter_x = random.randint(-1,2)
+                                    jitter_y = random.randint(-1,2)
+                                    ActionChains(driver).move_by_offset(step_x + jitter_x, step_y + jitter_y).pause(random.uniform(0.02,0.06)).perform()
+                        else:
+                            # Original glide implementation when OxyMouse isn't available
+                            steps = random.randint(15, 35)
+                            dx_total = target_x
+                            dy_total = target_y
+                            step_x = int(dx_total/steps) if steps else dx_total
+                            step_y = int(dy_total/steps) if steps else dy_total
+                            for _ in range(steps):
+                                jitter_x = random.randint(-1,2)
+                                jitter_y = random.randint(-1,2)
+                                ActionChains(driver).move_by_offset(step_x + jitter_x, step_y + jitter_y).pause(random.uniform(0.02,0.06)).perform()
                     except Exception:
                         pass
 
@@ -255,9 +416,91 @@ def human_like_browser(target_website, session_duration=300, proxy_url=None, win
             except Exception as e:
                 print(f"Text selection failed: {e}")
         
-        def click_random_link():
-            """Click on random links occasionally"""
+        def analyze_page_content():
+            """Use OCR to analyze page content and understand context"""
             try:
+                # Take a screenshot for OCR analysis
+                screenshot_path = f"/tmp/ocr_analysis_{int(time.time())}.png"
+                driver.save_screenshot(screenshot_path)
+                
+                # Extract text using OCR
+                import pytesseract
+                from PIL import Image
+                
+                image = Image.open(screenshot_path)
+                # Try Russian first, then English
+                text_ru = pytesseract.image_to_string(image, lang='rus')
+                text_en = pytesseract.image_to_string(image, lang='eng')
+                
+                # Combine and clean text
+                full_text = (text_ru + " " + text_en).lower()
+                
+                # Clean up temporary file
+                import os
+                try:
+                    os.remove(screenshot_path)
+                except:
+                    pass
+                
+                return full_text
+            except Exception as e:
+                print(f"OCR analysis failed: {e}")
+                return ""
+
+        def find_contextual_links(interests):
+            """Find links that match user interests based on profile"""
+            try:
+                links = driver.find_elements(By.TAG_NAME, "a")
+                clickable_links = []
+                
+                for link in links:
+                    if not link.is_displayed():
+                        continue
+                    
+                    href = link.get_attribute("href")
+                    if not href:
+                        continue
+                    
+                    # Skip external links and files
+                    domain = target_website.replace("https://", "").replace("http://", "").split("/")[0]
+                    if domain not in href or any(ext in href.lower() for ext in ['.pdf', '.doc', '.zip', '.exe', '.dmg']):
+                        continue
+                    
+                    # Get link text and surrounding context
+                    link_text = (link.text or "").lower()
+                    try:
+                        parent_text = (link.find_element(By.XPATH, "..").text or "").lower()
+                    except:
+                        parent_text = ""
+                    
+                    # Check if link matches interests
+                    context = f"{link_text} {parent_text} {href.lower()}"
+                    for interest in interests:
+                        if interest.lower() in context:
+                            clickable_links.append((link, interest, href))
+                            break
+                
+                return clickable_links
+            except Exception as e:
+                print(f"Contextual link finding failed: {e}")
+                return []
+
+        def click_random_link():
+            """Click on random links with contextual intelligence"""
+            try:
+                profile_interests = profile.get('interests', [])
+                
+                # Try to find contextually relevant links first
+                if profile_interests:
+                    contextual_links = find_contextual_links(profile_interests)
+                    if contextual_links:
+                        link, interest, href = random.choice(contextual_links)
+                        print(f"Clicking contextual link ({interest}): {href}")
+                        driver.execute_script("arguments[0].click();", link)
+                        time.sleep(random.uniform(5, 12))  # More time for relevant content
+                        return True
+                
+                # Fallback to random link selection
                 links = driver.find_elements(By.TAG_NAME, "a")
                 clickable_links = [link for link in links if link.is_displayed() and link.get_attribute("href")]
                 
@@ -266,10 +509,11 @@ def human_like_browser(target_website, session_duration=300, proxy_url=None, win
                     href = link.get_attribute("href")
                     
                     # Avoid external links and certain file types
-                    if (target_website.replace("https://", "").replace("http://", "").split("/")[0] in href and 
+                    domain = target_website.replace("https://", "").replace("http://", "").split("/")[0]
+                    if (domain in href and 
                         not any(ext in href.lower() for ext in ['.pdf', '.doc', '.zip', '.exe', '.dmg'])):
                         
-                        print(f"Clicking link: {href}")
+                        print(f"Clicking random link: {href}")
                         driver.execute_script("arguments[0].click();", link)
                         time.sleep(random.uniform(3, 8))  # Time to "read" the new page
                         return True
@@ -277,9 +521,87 @@ def human_like_browser(target_website, session_duration=300, proxy_url=None, win
                 print(f"Link clicking failed: {e}")
             return False
         
+        def handle_yandex_captcha():
+            """Handle Yandex CAPTCHA with 'you and not a robot' text"""
+            try:
+                current_url = driver.current_url.lower()
+                if "yandex" not in current_url:
+                    return False
+                
+                # Check if page contains CAPTCHA text
+                page_text = driver.page_source.lower()
+                captcha_indicators = [
+                    "you and not a robot",
+                    "вы не робот", 
+                    "я не робот",
+                    "i am not a robot",
+                    "prove you are human"
+                ]
+                
+                has_captcha_text = any(indicator in page_text for indicator in captcha_indicators)
+                
+                if has_captcha_text:
+                    print("🤖 Detected Yandex CAPTCHA page - looking for checkbox...")
+                    
+                    # Try multiple CAPTCHA checkbox selectors
+                    captcha_selectors = [
+                        "//input[@type='checkbox']",
+                        "//div[contains(@class, 'checkbox')]//input",
+                        "//div[contains(@class, 'CheckBox')]//input", 
+                        "//span[contains(@class, 'checkbox')]//input",
+                        "//label[contains(@class, 'checkbox')]//input",
+                        "//*[contains(@role, 'checkbox')]",
+                        "//div[contains(text(), 'Я не робот')]/..//input[@type='checkbox']",
+                        "//div[contains(text(), 'I am not a robot')]/..//input[@type='checkbox']",
+                        "//iframe[contains(@src, 'recaptcha')]",
+                        "//div[contains(@class, 'captcha')]//input[@type='checkbox']"
+                    ]
+                    
+                    for selector in captcha_selectors:
+                        try:
+                            element = WebDriverWait(driver, 3).until(
+                                EC.element_to_be_clickable((By.XPATH, selector))
+                            )
+                            
+                            # Scroll element into view
+                            driver.execute_script("arguments[0].scrollIntoView({behavior: 'smooth', block: 'center'});", element)
+                            time.sleep(random.uniform(1, 2))
+                            
+                            # Click the checkbox
+                            element.click()
+                            print(f"✅ Clicked CAPTCHA checkbox using selector: {selector}")
+                            
+                            # Wait for CAPTCHA to process
+                            time.sleep(random.uniform(3, 7))
+                            
+                            # Check if we're redirected away from CAPTCHA page
+                            new_url = driver.current_url.lower()
+                            if "captcha" not in new_url and "yandex.ru" in new_url:
+                                print("🎉 Successfully passed Yandex CAPTCHA!")
+                                return True
+                            
+                            break
+                            
+                        except Exception as e:
+                            print(f"  ❌ CAPTCHA selector {selector} failed: {e}")
+                            continue
+                    
+                    print("⚠️  Could not find or click CAPTCHA checkbox")
+                    return False
+                
+            except Exception as e:
+                print(f"CAPTCHA detection failed: {e}")
+                return False
+            
+            return False
+
         def handle_popups():
             """Handle common popups and overlays"""
             try:
+                # First check for Yandex CAPTCHA
+                if handle_yandex_captcha():
+                    return
+                
                 # Common close button selectors
                 close_selectors = [
                     "//button[contains(text(), '×')]",
@@ -307,9 +629,92 @@ def human_like_browser(target_website, session_duration=300, proxy_url=None, win
             except Exception as e:
                 print(f"Popup handling failed: {e}")
         
+        def interact_with_forms():
+            """Interact with forms without submitting"""
+            try:
+                forms = driver.find_elements(By.TAG_NAME, "form")
+                if not forms:
+                    return False
+                
+                form = random.choice(forms)
+                if not form.is_displayed():
+                    return False
+                
+                # Find input fields
+                inputs = form.find_elements(By.TAG_NAME, "input") + form.find_elements(By.TAG_NAME, "textarea")
+                text_inputs = []
+                
+                for inp in inputs:
+                    if not inp.is_displayed():
+                        continue
+                    
+                    input_type = inp.get_attribute("type") or "text"
+                    if input_type.lower() in ["text", "email", "tel", "search", "url"]:
+                        text_inputs.append(inp)
+                
+                if not text_inputs:
+                    return False
+                
+                # Fill some fields with realistic data
+                sample_data = {
+                    "name": ["Иван Петров", "Анна Сидорова", "Алексей Козлов"],
+                    "email": ["test@example.com", "user@mail.ru", "info@domain.ru"],
+                    "phone": ["+7 999 123-45-67", "8 (495) 123-45-67", "+7 (916) 555-1234"],
+                    "search": ["дом", "баня", "строительство", "цена", "услуги"]
+                }
+                
+                filled_count = 0
+                for inp in text_inputs[:random.randint(1, min(3, len(text_inputs)))]:
+                    try:
+                        placeholder = (inp.get_attribute("placeholder") or "").lower()
+                        name = (inp.get_attribute("name") or "").lower()
+                        input_id = (inp.get_attribute("id") or "").lower()
+                        
+                        # Determine field type
+                        field_context = f"{placeholder} {name} {input_id}"
+                        
+                        if any(word in field_context for word in ["email", "почта", "e-mail"]):
+                            data = random.choice(sample_data["email"])
+                        elif any(word in field_context for word in ["phone", "телефон", "тел"]):
+                            data = random.choice(sample_data["phone"])
+                        elif any(word in field_context for word in ["name", "имя", "фио"]):
+                            data = random.choice(sample_data["name"])
+                        elif any(word in field_context for word in ["search", "поиск"]):
+                            data = random.choice(sample_data["search"])
+                        else:
+                            data = "Тестовый текст"
+                        
+                        # Slowly type the data
+                        inp.click()
+                        time.sleep(random.uniform(0.2, 0.5))
+                        inp.clear()
+                        
+                        for char in data:
+                            inp.send_keys(char)
+                            time.sleep(random.uniform(0.05, 0.15))
+                        
+                        filled_count += 1
+                        time.sleep(random.uniform(0.5, 1.5))
+                        
+                    except Exception as e:
+                        print(f"Failed to fill input: {e}")
+                        continue
+                
+                if filled_count > 0:
+                    print(f"Filled {filled_count} form fields (without submitting)")
+                    time.sleep(random.uniform(2, 5))  # Look at filled form
+                    return True
+                
+            except Exception as e:
+                print(f"Form interaction failed: {e}")
+            
+            return False
+
         def simulate_reading():
-            """Simulate reading behavior with pauses"""
-            reading_time = random.uniform(5, 15)
+            """Simulate reading behavior with pauses based on profile"""
+            base_time = random.uniform(5, 15)
+            profile_adjusted_time = base_time * profile.get('read_speed_multiplier', 1.0)
+            reading_time = max(1, profile_adjusted_time)
             print(f"Simulating reading for {reading_time:.1f}s...")
             time.sleep(reading_time)
         
@@ -336,13 +741,15 @@ def human_like_browser(target_website, session_duration=300, proxy_url=None, win
                 # Handle any popups first
                 handle_popups()
                 
-                # Choose a random human-like action with jittered weights per iteration
+                # Choose actions based on behavioral profile with some randomness
+                profile_weights = profile.get('action_weights', {})
                 actions = [
-                    ("scroll", human_scroll, 0.30 * random.uniform(0.8, 1.2)),
-                    ("mouse_move", human_mouse_movement, 0.30 * random.uniform(0.8, 1.2)),
-                    ("click_link", click_random_link, 0.18 * random.uniform(0.8, 1.2)),
-                    ("select_text", select_some_text, 0.12 * random.uniform(0.8, 1.2)),
-                    ("read", simulate_reading, 0.10 * random.uniform(0.8, 1.2))
+                    ("scroll", human_scroll, profile_weights.get('scroll', 0.30) * random.uniform(0.8, 1.2)),
+                    ("mouse_move", human_mouse_movement, profile_weights.get('mouse_move', 0.25) * random.uniform(0.8, 1.2)),
+                    ("click_link", click_random_link, profile_weights.get('click_link', 0.20) * random.uniform(0.8, 1.2)),
+                    ("select_text", select_some_text, profile_weights.get('select_text', 0.10) * random.uniform(0.8, 1.2)),
+                    ("form_interact", interact_with_forms, profile_weights.get('form_interact', 0.10) * random.uniform(0.8, 1.2)),
+                    ("read", simulate_reading, profile_weights.get('read', 0.05) * random.uniform(0.8, 1.2))
                 ]
                 action_name, action_func, _ = random.choices(actions, weights=[a[2] for a in actions])[0]
                 
@@ -362,6 +769,14 @@ def human_like_browser(target_website, session_duration=300, proxy_url=None, win
                 else:
                     if action_name == "scroll":
                         scroll_count += 1
+                    elif action_name == "select_text":
+                        # Count text selections as interactions
+                        pass
+                    elif action_name == "form_interact":
+                        # Count form interactions as clicks
+                        if action_func():  # Only count if successful
+                            click_count += 1
+                        continue  # Skip the regular action_func call
                     action_func()
                 
                 action_count += 1
@@ -414,10 +829,32 @@ def human_like_browser(target_website, session_duration=300, proxy_url=None, win
                 "final_url": driver.current_url,
                 "window_size": f"{width}x{height}",
                 "screenshot_path": screenshot_path,
+                "profile_name": profile.get('profile_name', 'default'),
+                "was_returning_visitor": returning_behavior['is_returning']
             }
             print("METRICS " + _json.dumps(metrics, ensure_ascii=False))
-        except Exception:
-            pass
+            
+            # Update session memory
+            visit_data = {
+                'duration': elapsed_time,
+                'final_url': driver.current_url,
+                'user_agent': chosen_user_agent,
+                'viewport_size': f"{width}x{height}",
+                'profile_used': profile.get('profile_name', 'default'),
+                'clicks': click_count,
+                'scrolls': scroll_count,
+                'actions': action_count
+            }
+            
+            import subprocess
+            visit_json = _json.dumps(visit_data)
+            subprocess.Popen([
+                "/usr/bin/python3", "-c",
+                f"import sys; sys.path.append('/var/www'); from session_memory import update_session_memory; import json; update_session_memory('{target_website}', json.loads('''{visit_json}'''))"
+            ])
+            
+        except Exception as e:
+            print(f"Failed to update metrics or session memory: {e}")
         
     except Exception as e:
         print(f"CRITICAL ERROR in human_like_browser: {e}")
@@ -430,50 +867,46 @@ def human_like_browser(target_website, session_duration=300, proxy_url=None, win
 
 def main():
     """Main function to handle command line arguments"""
-    if len(sys.argv) < 2:
-        print("Usage: python3 human_browser.py <website_url> [duration_in_seconds] [proxy_url] [WIDTHxHEIGHT]")
-        print("Examples:")
-        print("  python3 human_browser.py https://example.com 300")
-        print("  python3 human_browser.py https://example.com 300 http://127.0.0.1:8888")
-        print("  python3 human_browser.py https://example.com 300 socks5://127.0.0.1:9050 1366x768")
-        sys.exit(1)
+    import argparse
     
-    target_website = sys.argv[1]
+    parser = argparse.ArgumentParser(description='Human-like browser automation')
+    parser.add_argument('url', help='Target website URL')
+    parser.add_argument('--duration', type=int, default=300, help='Session duration in seconds')
+    parser.add_argument('--proxy', help='Proxy URL (overrides environment)')
+    parser.add_argument('--window-size', help='Browser window size (e.g., 1366x768)')
+    parser.add_argument('--profile', help='Behavioral profile name')
+    parser.add_argument('--headless', action='store_true', help='Run in headless mode')
+    
+    args = parser.parse_args()
+    
+    target_website = args.url
     
     # Add protocol if missing
     if not target_website.startswith(('http://', 'https://')):
         target_website = 'https://' + target_website
     
-    # Get duration from command line or use default
-    duration = int(sys.argv[2]) if len(sys.argv) > 2 else 300
+    duration = args.duration
 
-    # Optional proxy URL from CLI arg or environment variable PROXY
-    proxy_url = None
-    if len(sys.argv) > 3 and sys.argv[3].strip():
-        proxy_url = sys.argv[3].strip()
-    else:
+    # Optional proxy URL from CLI arg or environment variable
+    proxy_url = args.proxy
+    if not proxy_url:
         try:
             import os
             proxy_url = os.environ.get('PROXY')
         except Exception:
             proxy_url = None
 
-    # Optional window size from CLI arg or environment variable WINDOW_SIZE
-    window_size_arg = None
-    if len(sys.argv) > 4 and sys.argv[4].strip():
-        window_size_arg = sys.argv[4].strip()
-    else:
-        try:
-            import os
-            window_size_arg = os.environ.get('WINDOW_SIZE')
-        except Exception:
-            window_size_arg = None
+    # Optional window size
+    window_size_arg = args.window_size
+
+    # Optional profile name
+    profile_name = args.profile
     
     print(f"Target Website: {target_website}")
     print(f"Session Duration: {duration} seconds")
     print("-" * 50)
     
-    human_like_browser(target_website, duration, proxy_url, window_size_arg)
+    human_like_browser(target_website, duration, proxy_url, window_size_arg, profile_name)
 
 if __name__ == "__main__":
     main()
